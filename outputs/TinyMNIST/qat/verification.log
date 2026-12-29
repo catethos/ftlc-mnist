@@ -1,0 +1,8 @@
+Both controls match the original stroke sources
+validation 992 bytes
+validation 9916 / 10000
+classifier 992 bytes
+test 9897 / 10000
+FTLC and Clang agreed on every test image
+baseline 9912 / 10000
+corrected 21 introduced 36

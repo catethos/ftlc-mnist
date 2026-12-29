@@ -1,0 +1,12 @@
+Full control matches stroke classifier
+baseline 992 bytes
+classifier 995 bytes
+fold 0 errors 119 / 12000
+fold 1 errors 114 / 12000
+fold 2 errors 115 / 12000
+fold 3 errors 122 / 12000
+fold 4 errors 139 / 12000
+FTLC and Clang agreed on every test prediction
+baseline 9912 / 10000
+classifier 9901 / 10000
+corrected 27 introduced 38

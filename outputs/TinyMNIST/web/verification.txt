@@ -1,0 +1,2 @@
+23315 WASM bytes, 9912 / 10000 correct, 0 predictions differ from FTLC
+2.313 ms per digit in Node v26.13.1

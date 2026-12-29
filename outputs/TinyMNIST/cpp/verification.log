@@ -1,0 +1,5 @@
+validation 999 bytes
+validation 9911 / 10000
+classifier 999 bytes
+test 9910 / 10000
+FTLC and Clang agreed on every test image

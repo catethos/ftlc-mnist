@@ -1,0 +1,7 @@
+regular ../native/ftlc train 944 9868
+ink ../native/ftlc train 957 9864
+validation ../native/ftlc train 999 9894
+classifier ../native/ftlc test 999 9893
+classifier clang test 999 9893
+../evolved/classifier ../native/ftlc test 999 9904
+vs 99.04% 28 39
