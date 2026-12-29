@@ -1,6 +1,0 @@
-finalsmall .val 9605
-finalsmall .pred 9587
-fixed 97 broken 92
-finalwide .val 9779
-finalwide .pred 9741
-fixed 254 broken 95

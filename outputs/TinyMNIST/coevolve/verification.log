@@ -1,6 +1,0 @@
-control ../native/ftlc train 999 9911
-validation ../native/ftlc train 999 9911
-classifier ../native/ftlc test 999 9910
-classifier clang test 999 9910
-../evolved/classifier ../native/ftlc test 999 9904
-vs 99.04% 33 27

@@ -6,7 +6,7 @@ for model in validation classifier; do
     bytes=$(wc -c < "$model.c")
     test "$bytes" -lt 1000
     echo "$model $((bytes)) bytes"
-    sed "s/classifier.c/$model.c/" "$src/../coevolve/cli.c" > main.c
+    sed "s/classifier.c/$model.c/" "$src/cli.c" > main.c
     ./ftlc-csv -std=c23 -O3 main.c -o digit
     if [ "$model" = validation ]; then
         tail -c 7840000 x_train | ./digit > val.pred

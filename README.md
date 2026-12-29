@@ -65,9 +65,9 @@ src="$PWD/outputs/TinyMNIST/stroke"
 (cd work/mnist/stroke-run && sh "$src/run.sh" && cmp classifier.c "$src/classifier.c")
 ```
 
-## Experiment archive
+## Native experiments
 
-The [original reproduction](outputs/TinyMNIST/) was inspired by [Miles Cranmer's NumPy example](https://x.com/MilesCranmer/status/2137236204248764563). Early experiments used Python. The [native training pipeline](outputs/TinyMNIST/cpp/) uses C++ and FTLC plugins.
+The [training pipeline](outputs/TinyMNIST/cpp/) uses C++ and FTLC plugins for augmentation, program evolution, weight fitting and compression. [Miles Cranmer’s example](https://x.com/MilesCranmer/status/2137236204248764563) inspired the project. The [legacy branch](https://github.com/catethos/ftlc-mnist/tree/legacy) preserves the original reproduction and earlier experiments.
 
 - [Adaptive pooling](outputs/TinyMNIST/pool/) and [stroke detection](outputs/TinyMNIST/stroke/)
 - [Weight decoders](outputs/TinyMNIST/weights/), [training objectives](outputs/TinyMNIST/objective/) and [compression-aware fitting](outputs/TinyMNIST/qat/)

@@ -5,7 +5,7 @@ cmp control.c "$src/../stroke/validation.c"
 cmp baseline.c "$src/../stroke/classifier.c"
 echo "Both controls match the original stroke sources"
 sh "$src/../cpp/verify.sh"
-sed 's/classifier.c/baseline.c/' "$src/../coevolve/cli.c" > baseline-main.c
+sed 's/classifier.c/baseline.c/' "$src/../cpp/cli.c" > baseline-main.c
 ./ftlc-csv -std=c23 -O3 baseline-main.c -o baseline
 ./baseline < x_test > baseline.pred
 ./check baseline y_test < baseline.pred

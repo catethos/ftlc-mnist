@@ -15,7 +15,7 @@ for model in baseline classifier; do
     bytes=$(wc -c < "$model.c")
     test "$bytes" -lt 1000
     echo "$model $((bytes)) bytes"
-    sed "s/classifier.c/$model.c/" "$src/../coevolve/cli.c" > main.c
+    sed "s/classifier.c/$model.c/" "$src/../cpp/cli.c" > main.c
     ./ftlc-csv -std=c23 -O3 main.c -o "$model"
     "./$model" < x_test > "$model.pred" &
     pids="$pids $!"
