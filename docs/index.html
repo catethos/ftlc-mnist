@@ -54,6 +54,8 @@ output{display:grid;place-items:center;color:#e34616;font-size:clamp(115px,13.5v
 .flips{display:flex;gap:10px}
 .flips button{flex:1;padding-inline:6px}
 .flips [aria-pressed=true]{background:var(--ink);color:white}
+#centers button{flex:auto;white-space:nowrap}
+#centers{gap:5px}
 .feedback{font-size:14px;color:var(--soft);min-height:21px}
 #clip{color:#ab3611}
 .stats{margin-top:28px;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);padding-top:17px;gap:8px}
@@ -103,6 +105,12 @@ button{padding:8px 11px}.mark{font-size:18px}.stats span{font-size:12px}footer{f
 <label>Vertical<input id="dy" type="range" min="-14" max="14" value="0"><b></b></label>
 <label>Rotation<input id="angle" type="range" min="-180" max="180" value="0"><b></b></label>
 <label>Scale<input id="zoom" type="range" min="25" max="200" value="100"><b></b></label>
+<div class="row"><span class="label">Rotation center</span><div class="flips" id="centers">
+<button aria-pressed="true" value="13.5">(13.5, 13.5)</button>
+<button aria-pressed="false" value="14">(14, 14)</button>
+</div></div>
+<label>Center X<input id="cx" type="range" min="0" max="27" step="0.5" value="13.5"><b></b></label>
+<label>Center Y<input id="cy" type="range" min="0" max="27" step="0.5" value="13.5"><b></b></label>
 <div class="flips"><button id="lr" aria-pressed="false">↔ Flip left/right</button><button id="tb" aria-pressed="false">↕ Flip top/bottom</button></div>
 </div>
 </section>
@@ -170,6 +178,11 @@ function paint(ctx,data,ink) {
 }
 const sliders=[...document.querySelectorAll('.transform input')];
 const flips=[$('#lr'),$('#tb')];
+const centers=document.querySelectorAll('#centers button');
+for(const button of centers)button.onclick=()=>{
+  $('#cx').value=$('#cy').value=button.value;
+  render();
+};
 let original=null, baseline='–';
 function classify(bytes){
   original=bytes;
@@ -178,16 +191,17 @@ function classify(bytes){
   render();
 }
 function render(){
-  const [dx,dy,angle,zoom]=sliders.map((el,i)=>{
+  const [dx,dy,angle,zoom,cx,cy]=sliders.map((el,i)=>{
     const v=el.valueAsNumber;
-    const text=v+[' px',' px','°','%'][i];
+    const text=v+[' px',' px','°','%',' px',' px'][i];
     el.nextElementSibling.textContent=text;
     el.setAttribute('aria-valuetext',text);
     return v;
   });
   const [sx,sy]=flips.map(b=>b.ariaPressed==='true'?-1:1);
   const changed=dx||dy||angle||zoom!==100||sx<0||sy<0;
-  $('#reset').disabled=!changed;
+  for(const b of centers)b.setAttribute('aria-pressed',cx===+b.value&&cy===+b.value);
+  $('#reset').disabled=!changed&&cx===13.5&&cy===13.5;
   $('#baseline').textContent=original?'Original prediction · '+baseline:'';
   $('#clip').textContent='';
   if(!original){
@@ -202,13 +216,17 @@ function render(){
   }
   // Match the native benchmark. Sample once from the original, after normalization.
   const rad=angle*Math.PI/180,c=Math.cos(rad),s=Math.sin(rad),scale=zoom/100;
+  // Scale and reflect about the image midpoint, then rotate about the chosen pixel.
+  // In midpoint coordinates the pivot adds the translation P - R(P).
+  const px=cx-13.5,py=cy-13.5;
+  const tx=dx+px*(1-c)+py*s,ty=dy+py*(1-c)-px*s;
   let clipped=false;
   for(let i=0;i<784;i++){
     const u=i%28-13.5,v=Math.floor(i/28)-13.5;
-    if(original[i]&&(Math.abs(dx+scale*(c*u*sx-s*v*sy))>13.5+1e-9||
-                     Math.abs(dy+scale*(s*u*sx+c*v*sy))>13.5+1e-9))clipped=true;
-    const x=13.5+sx*(c*(u-dx)+s*(v-dy))/scale;
-    const y=13.5+sy*(c*(v-dy)-s*(u-dx))/scale;
+    if(original[i]&&(Math.abs(tx+scale*(c*u*sx-s*v*sy))>13.5+1e-9||
+                     Math.abs(ty+scale*(s*u*sx+c*v*sy))>13.5+1e-9))clipped=true;
+    const x=13.5+sx*(c*(u-tx)+s*(v-ty))/scale;
+    const y=13.5+sy*(c*(v-ty)-s*(u-tx))/scale;
     const col=Math.floor(x),row=Math.floor(y);
     let value=0;
     for(let r=row;r<=row+1;r++)for(let k=col;k<=col+1;k++)
