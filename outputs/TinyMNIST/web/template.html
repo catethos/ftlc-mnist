@@ -2,8 +2,8 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FTLC Digit Lab · 992 bytes of C23</title>
-<meta name="description" content="Draw a digit and try a 992-byte MNIST classifier evolved with FTLC compiler plugins. Runs locally in WebAssembly.">
+<title>FTLC Digit Lab · Rotation and upright models</title>
+<meta name="description" content="Draw a digit and compare two MNIST classifiers under rotation. Runs locally in WebAssembly.">
 <style>
 *{box-sizing:border-box}
 :root{--ink:#171b1d;--line:#cdcec5;--soft:#616360;--accent:#fc5828;--paper:#f6f5ed}
@@ -21,7 +21,10 @@ button:disabled{opacity:.43;cursor:default}
 h1{font-size:clamp(44px,5vw,70px);letter-spacing:-.041em;line-height:1;margin:0 0 12px}
 h1 span{color:var(--accent)}
 p{margin:0;color:var(--soft)}
-.intro{margin:36px 0 27px}
+.intro{margin:28px 0 16px}
+.models{display:flex;gap:6px;margin-bottom:22px}
+.models button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+.models button{padding-inline:12px}
 .label,.live,small{font:600 12px/1.4 'SFMono-Regular',Menlo,monospace;text-transform:uppercase;letter-spacing:.09em}
 .live{gap:9px;color:#246648;align-self:end;margin-bottom:4px}
 .live:before{content:"";width:8px;height:8px;border-radius:50%;background:#23965d}
@@ -77,6 +80,10 @@ button{padding:8px 11px}.mark{font-size:18px}.stats span{font-size:12px}footer{f
 <button id="show"><svg width="19" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 4 1 9l5 5M13 4l5 5-5 5M11 2 8 16"/></svg>View C23</button>
 </header>
 <div class="row intro"><div><h1>Draw a digit<span>.</span></h1><p>Draw or choose a sample, then transform the model input.</p></div><span id="status" class="live">Running locally</span></div>
+<div class="models" role="group" aria-label="Classifier">
+<button aria-pressed="true">Quarter turns · 975 B</button>
+<button aria-pressed="false">Upright · 992 B</button>
+</div>
 <div class="lab">
 <section>
 <div class="pad"><canvas width="560" height="560" id="draw" aria-label="Digit drawing area. You can also select an example below."></canvas><span class="empty" hidden>Draw here</span></div>
@@ -100,38 +107,62 @@ button{padding:8px 11px}.mark{font-size:18px}.stats span{font-size:12px}footer{f
 </div>
 </section>
 </div>
-<div class="stats"><div><b>99.12%</b><span>MNIST test</span></div><div><b>992 B</b><span>C23 source</span></div><div><b>1 pass</b><span>Per prediction</span></div></div>
-<p class="note">We evolved the stroke detector with FTLC compiler plugins. The winning program runs here as WebAssembly. Your drawings stay in this browser.</p>
-<footer><a href="https://github.com/catethos/ftlc-mnist">Source and experiments on GitHub ↗</a><span>9,912 / 10,000 test images</span><a download="classifier.wasm" class="wasm">Download WebAssembly</a></footer>
-<dialog id="code"><div class="row"><strong>classifier.c · 992 bytes</strong><button id="close">Close</button></div><pre></pre>
-<p>All 384 seed characters are included in the source. Zig compiled the C23 classifier and its math functions into a 23,315-byte WebAssembly module.</p>
+<div class="stats"><div><b id="accuracy"></b><span>MNIST test</span></div><div><b id="size"></b><span>C23 source</span></div><div><b id="views"></b><span>Per prediction</span></div></div>
+<p class="note"></p>
+<footer><a href="https://github.com/catethos/ftlc-mnist">Source and experiments on GitHub ↗</a><span id="score"></span><a download="classifier.wasm" class="wasm">Download WebAssembly</a></footer>
+<dialog id="code"><div class="row"><strong></strong><button id="close">Close</button></div><pre></pre>
+<p id="details"></p>
 <div class="row"><a id="source" download="classifier.c">Download C23</a><a class="wasm" download="classifier.wasm">Download WebAssembly</a></div></dialog>
 </main>
 <script type="module">
 const $ = s=>document.querySelector(s);
 const decode = s=>Uint8Array.from(atob(s), c=>c.charCodeAt(0));
-const wasm=decode('@WASM@'), source=atob('@SOURCE@'), samples=@SAMPLES@.map(decode);
-$('pre').textContent=source;
-$('#source').href=URL.createObjectURL(new Blob([source],{type:'text/plain'}));
-const url=URL.createObjectURL(new Blob([wasm],{type:'application/wasm'}));
-for(const a of document.querySelectorAll('.wasm')) a.href=url;
+const samples=@SAMPLES@.map(decode);
+const models=[
+  {wasm:decode('@ROTATION@'),source:atob('@ROTATION_SOURCE@'),Input:Int32Array,hits:9641,views:'4 views',
+   note:'The model checks four orientations. Predictions stayed the same across 60,000 MNIST rotations at 90°, 180° and 270°. Other angles can change the result.'},
+  {wasm:decode('@WASM@'),source:atob('@SOURCE@'),Input:Uint8Array,hits:9912,views:'1 view',
+   note:'This model reads the input as shown. Try rotating a 6 or a 9, then switch models to compare predictions.'}
+];
 $('#show').onclick=()=>$('#code').showModal();
 $('#close').onclick=()=>$('#code').close();
 const pad=$('#draw'), pen=pad.getContext('2d',{willReadFrequently:true});
 const preview=$('#input').getContext('2d',{willReadFrequently:true});
 const strokes=[];
 let sample=-1, pointer=null, scheduled=false;
-let model;
+let model,input;
 try {
-  model=(await WebAssembly.instantiate(wasm)).instance.exports;
-  model._initialize();
+  for(const item of models){
+    item.model=(await WebAssembly.instantiate(item.wasm)).instance.exports;
+    item.model._initialize();
+    item.sourceURL=URL.createObjectURL(new Blob([item.source],{type:'text/plain'}));
+    item.wasmURL=URL.createObjectURL(new Blob([item.wasm],{type:'application/wasm'}));
+  }
 } catch(e) {
   $('#status').textContent='WebAssembly unavailable';
   $('.empty').textContent='Could not start WebAssembly';
   $('.empty').hidden=false;
   throw e;
 }
-const input=new Uint8Array(model.memory.buffer,model.pixels.value,784);
+const buttons=[...document.querySelectorAll('.models button')];
+function choose(i){
+  const item=models[i], {source,hits,views,note}=item;
+  model=item.model;
+  input=new item.Input(model.memory.buffer,model.pixels.value,784);
+  buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+  $('pre').textContent=source;
+  $('#source').href=item.sourceURL;
+  for(const a of document.querySelectorAll('.wasm'))a.href=item.wasmURL;
+  $('#accuracy').textContent=(hits/100).toFixed(2)+'%';
+  $('#size').textContent=source.length+' B';
+  $('#views').textContent=views;
+  $('.note').textContent=note+' Your drawings stay in this browser.';
+  $('#score').textContent=hits.toLocaleString('en-US')+' / 10,000 test images';
+  $('#code strong').textContent='classifier.c · '+source.length+' bytes';
+  $('#details').textContent='The source includes all learned weights. The WebAssembly module is '+item.wasm.length.toLocaleString('en-US')+' bytes and takes 784 '+(i===0?'32-bit integers':'unsigned bytes')+' with values from 0 to 255.';
+  if(original)classify(original);
+}
+buttons.forEach((b,i)=>b.onclick=()=>choose(i));
 function paint(ctx,data,ink) {
   const img=ctx.createImageData(28,28);
   for(let i=0;i<784;i++)img.data.set([...ink,data[i]],4*i);
@@ -224,6 +255,7 @@ samples.forEach((bytes,i)=>{
   b.append(c);b.setAttribute('aria-label','Sample '+i);b.onclick=()=>select(i);
   $('#samples').append(b);
 });
+choose(0);
 select(7);
 pen.strokeStyle='white';pen.lineWidth=48;pen.lineCap=pen.lineJoin='round';
 function stroke(points){

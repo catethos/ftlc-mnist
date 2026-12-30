@@ -1,2 +1,4 @@
-23315 WASM bytes, 9912 / 10000 correct, 0 predictions differ from FTLC
-2.313 ms per digit in Node v26.13.1
+classifier 23315 WASM bytes, 9912 / 10000 correct, 0 predictions differ from FTLC
+2.226 ms per digit in Node v26.15.1
+jointspin 23394 WASM bytes, 9641 / 10000 correct, 0 predictions differ from FTLC
+11.950 ms per digit in Node v26.15.1

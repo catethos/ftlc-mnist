@@ -1,6 +1,6 @@
 # FTLC Digit lab
 
-Open docs/index.html from the repository root directly or serve that one file on a static host. It embeds the module, the original source, and ten MNIST examples. No installation, backend, network requests, or model downloads are required. For an existing page, copy index.html as digit-lab.html and embed it.
+Open docs/index.html from the repository root directly or serve that one file on a static host. It embeds both modules, their C23 source, and ten MNIST examples. No installation, backend, network requests, or model downloads are required. For an existing page, copy index.html as digit-lab.html and embed it.
 
 ```html
 <iframe title="FTLC digit lab" src="digit-lab.html"
@@ -9,7 +9,7 @@ Open docs/index.html from the repository root directly or serve that one file on
 
 ## Standalone WebAssembly
 
-The module exports memory, a pixels address, the classifier f and a reactor initializer. For a separately hosted classifier.wasm use the following JavaScript. Pass exactly 784 row-major grayscale bytes with bright ink on a black background.
+The default quarter-turn model uses jointspin.wasm with an Int32Array of 784 pixel values from 0 to 255. The example below uses the upright model. Each module exports memory, a pixels address, the classifier f and a reactor initializer. For a separately hosted classifier.wasm use the following JavaScript. Pass exactly 784 row-major grayscale bytes with bright ink on a black background.
 
 ```js
 const response = await fetch('./classifier.wasm');
@@ -28,4 +28,4 @@ The page fits a hand-drawn digit into 20 × 20 pixels and centers its mass on th
 
 ## Build and verify in the FTLC workspace
 
-From this folder run `sh build.sh` with Zig 0.16 and Node installed, then `node verify.mjs`. The scripts use the prepared x_test and y_test arrays under work/mnist and the archived ftlc.pred in this folder. The classifier is included unchanged from ../stroke/classifier.c. FTLC was used for evolution and the reference predictions. Zig's Clang frontend and math library produce the standalone Wasm module.
+From this folder run `sh build.sh` with Zig 0.16 and Node installed, then `node verify.mjs`. The scripts use the prepared x_test and y_test arrays under work/mnist and the archived ftlc.pred and jointspin.pred in this folder. The classifiers come from the stroke and jointspin directories. FTLC was used for evolution and the reference predictions. Zig's Clang frontend and math library produce the standalone Wasm module.

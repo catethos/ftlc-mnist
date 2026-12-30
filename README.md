@@ -1,8 +1,10 @@
-# Evolving a 992-byte MNIST classifier with FTLC
+# FTLC Digit Lab · Two MNIST classifiers under 1 KB
 
 **[Draw a digit in your browser](https://catethos.github.io/ftlc-mnist/)** · [Read the C23 classifier](outputs/TinyMNIST/stroke/classifier.c) · [Explore the compiler plugin](outputs/TinyMNIST/stroke/plugin.cpp)
 
-The classifier recognized **9,912 of 10,000 MNIST test digits** in a single inference pass. Its 992 bytes of C23 source include the learned weights encoded as 384 printable characters. The [WebAssembly build](outputs/TinyMNIST/web/) is 23,315 bytes including math routines. It matched every native FTLC prediction.
+The demo opens with the [975-byte quarter-turn classifier](outputs/TinyMNIST/jointspin/classifier.c). It scored **96.41%** on MNIST. Its predictions stayed unchanged across [60,000 rotations](outputs/TinyMNIST/jointspin/results.csv) at 90°, 180° and 270° around both (13.5, 13.5) and (14, 14). Other angles can change the result. Switch to Upright to try the same drawing and transformations with the original model.
+
+The original 992-byte upright classifier recognized **9,912 of 10,000 MNIST test digits** in a single inference pass. Its 992 bytes of C23 source include the learned weights encoded as 384 printable characters. The [WebAssembly build](outputs/TinyMNIST/web/) is 23,315 bytes including math routines. It matched every native FTLC prediction.
 
 The demo runs locally. Download [docs/index.html](docs/index.html) and open it in a browser, or use the live link above. Freehand drawings may differ from the MNIST test distribution.
 
@@ -50,7 +52,7 @@ done
 (cd outputs/TinyMNIST/web && sh build.sh && node verify.mjs)
 ```
 
-Zig's Clang frontend compiles the C23 source. The verification script compares all 10,000 predictions with the included native reference. The build embeds the module, source and ten examples into the single Pages file.
+Zig's Clang frontend compiles the C23 source. The verification script compares both models against their native predictions on all 10,000 images. The build embeds both modules, their source and ten examples into the single Pages file.
 
 ## Reproduce the native search
 
